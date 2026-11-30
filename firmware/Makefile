@@ -11,14 +11,21 @@ SRC := $(wildcard src/*.c)
 HDR := $(wildcard include/*.h)
 SKETCH := $(BUILD)/arduino/robot
 
+# Wall-following controller: anfis (default), mlp or tsk (hand-designed expert).
+CONTROLLER ?= anfis
+# Extra defines, e.g. -DLOG_TRAINING_DATA -DEXPLORE_STEER=0.5 (used by ml/).
+EXTRA_CFLAGS ?=
+SIM_BIN ?= $(BUILD)/robot_sim
+
 .PHONY: all sim avr-check arduino clean
 
 all: sim
 
-sim: $(BUILD)/robot_sim
+sim: $(SIM_BIN)
 
-$(BUILD)/robot_sim: $(SRC) hal/sim/hal_sim.c $(HDR) | $(BUILD)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -D_POSIX_C_SOURCE=200809L -o $@ $(SRC) hal/sim/hal_sim.c -lm
+$(SIM_BIN): $(SRC) hal/sim/hal_sim.c $(HDR) | $(BUILD)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -DCTRL_$(CONTROLLER) $(EXTRA_CFLAGS) -D_POSIX_C_SOURCE=200809L \
+		-o $@ $(SRC) hal/sim/hal_sim.c -lm
 
 # Compiles robot code (without HAL) for the Uno to catch AVR problems early
 # and shows static RAM use (data + bss of 2048 bytes).

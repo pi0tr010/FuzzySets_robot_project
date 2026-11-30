@@ -1,0 +1,368 @@
+{
+  "tsk": [
+    {
+      "seed": 1,
+      "reached": true,
+      "goal_time_s": 252.814,
+      "collisions": 0
+    },
+    {
+      "seed": 2,
+      "reached": true,
+      "goal_time_s": 251.0,
+      "collisions": 0
+    },
+    {
+      "seed": 3,
+      "reached": true,
+      "goal_time_s": 384.309,
+      "collisions": 0
+    },
+    {
+      "seed": 4,
+      "reached": true,
+      "goal_time_s": 713.989,
+      "collisions": 0
+    },
+    {
+      "seed": 5,
+      "reached": true,
+      "goal_time_s": 252.476,
+      "collisions": 0
+    },
+    {
+      "seed": 6,
+      "reached": true,
+      "goal_time_s": 252.722,
+      "collisions": 0
+    },
+    {
+      "seed": 7,
+      "reached": true,
+      "goal_time_s": 252.655,
+      "collisions": 0
+    },
+    {
+      "seed": 8,
+      "reached": true,
+      "goal_time_s": 248.648,
+      "collisions": 0
+    },
+    {
+      "seed": 9,
+      "reached": true,
+      "goal_time_s": 255.52,
+      "collisions": 1
+    },
+    {
+      "seed": 10,
+      "reached": true,
+      "goal_time_s": 252.182,
+      "collisions": 0
+    },
+    {
+      "seed": 11,
+      "reached": true,
+      "goal_time_s": 709.741,
+      "collisions": 0
+    },
+    {
+      "seed": 12,
+      "reached": true,
+      "goal_time_s": 251.286,
+      "collisions": 0
+    },
+    {
+      "seed": 13,
+      "reached": true,
+      "goal_time_s": 254.391,
+      "collisions": 0
+    },
+    {
+      "seed": 14,
+      "reached": true,
+      "goal_time_s": 249.881,
+      "collisions": 0
+    },
+    {
+      "seed": 15,
+      "reached": true,
+      "goal_time_s": 250.647,
+      "collisions": 0
+    },
+    {
+      "seed": 16,
+      "reached": true,
+      "goal_time_s": 254.295,
+      "collisions": 1
+    },
+    {
+      "seed": 17,
+      "reached": true,
+      "goal_time_s": 293.239,
+      "collisions": 1
+    },
+    {
+      "seed": 18,
+      "reached": true,
+      "goal_time_s": 718.282,
+      "collisions": 0
+    },
+    {
+      "seed": 19,
+      "reached": true,
+      "goal_time_s": 250.885,
+      "collisions": 0
+    },
+    {
+      "seed": 20,
+      "reached": true,
+      "goal_time_s": 251.848,
+      "collisions": 0
+    }
+  ],
+  "anfis": [
+    {
+      "seed": 1,
+      "reached": true,
+      "goal_time_s": 282.122,
+      "collisions": 2
+    },
+    {
+      "seed": 2,
+      "reached": true,
+      "goal_time_s": 254.541,
+      "collisions": 0
+    },
+    {
+      "seed": 3,
+      "reached": true,
+      "goal_time_s": 252.961,
+      "collisions": 0
+    },
+    {
+      "seed": 4,
+      "reached": true,
+      "goal_time_s": 254.178,
+      "collisions": 1
+    },
+    {
+      "seed": 5,
+      "reached": true,
+      "goal_time_s": 279.383,
+      "collisions": 2
+    },
+    {
+      "seed": 6,
+      "reached": true,
+      "goal_time_s": 253.067,
+      "collisions": 0
+    },
+    {
+      "seed": 7,
+      "reached": true,
+      "goal_time_s": 250.549,
+      "collisions": 0
+    },
+    {
+      "seed": 8,
+      "reached": true,
+      "goal_time_s": 717.557,
+      "collisions": 0
+    },
+    {
+      "seed": 9,
+      "reached": true,
+      "goal_time_s": 252.994,
+      "collisions": 0
+    },
+    {
+      "seed": 10,
+      "reached": true,
+      "goal_time_s": 262.616,
+      "collisions": 0
+    },
+    {
+      "seed": 11,
+      "reached": true,
+      "goal_time_s": 251.781,
+      "collisions": 0
+    },
+    {
+      "seed": 12,
+      "reached": true,
+      "goal_time_s": 252.641,
+      "collisions": 0
+    },
+    {
+      "seed": 13,
+      "reached": true,
+      "goal_time_s": 254.375,
+      "collisions": 0
+    },
+    {
+      "seed": 14,
+      "reached": true,
+      "goal_time_s": 254.481,
+      "collisions": 0
+    },
+    {
+      "seed": 15,
+      "reached": true,
+      "goal_time_s": 717.091,
+      "collisions": 0
+    },
+    {
+      "seed": 16,
+      "reached": true,
+      "goal_time_s": 253.853,
+      "collisions": 0
+    },
+    {
+      "seed": 17,
+      "reached": true,
+      "goal_time_s": 255.411,
+      "collisions": 0
+    },
+    {
+      "seed": 18,
+      "reached": true,
+      "goal_time_s": 250.8,
+      "collisions": 0
+    },
+    {
+      "seed": 19,
+      "reached": true,
+      "goal_time_s": 252.838,
+      "collisions": 0
+    },
+    {
+      "seed": 20,
+      "reached": true,
+      "goal_time_s": 253.121,
+      "collisions": 0
+    }
+  ],
+  "mlp": [
+    {
+      "seed": 1,
+      "reached": true,
+      "goal_time_s": 251.441,
+      "collisions": 0
+    },
+    {
+      "seed": 2,
+      "reached": true,
+      "goal_time_s": 382.089,
+      "collisions": 0
+    },
+    {
+      "seed": 3,
+      "reached": true,
+      "goal_time_s": 252.438,
+      "collisions": 0
+    },
+    {
+      "seed": 4,
+      "reached": true,
+      "goal_time_s": 251.701,
+      "collisions": 0
+    },
+    {
+      "seed": 5,
+      "reached": true,
+      "goal_time_s": 259.687,
+      "collisions": 0
+    },
+    {
+      "seed": 6,
+      "reached": true,
+      "goal_time_s": 252.781,
+      "collisions": 0
+    },
+    {
+      "seed": 7,
+      "reached": false,
+      "goal_time_s": null,
+      "collisions": 5
+    },
+    {
+      "seed": 8,
+      "reached": true,
+      "goal_time_s": 252.745,
+      "collisions": 0
+    },
+    {
+      "seed": 9,
+      "reached": true,
+      "goal_time_s": 252.724,
+      "collisions": 0
+    },
+    {
+      "seed": 10,
+      "reached": true,
+      "goal_time_s": 278.702,
+      "collisions": 6
+    },
+    {
+      "seed": 11,
+      "reached": true,
+      "goal_time_s": 251.481,
+      "collisions": 0
+    },
+    {
+      "seed": 12,
+      "reached": true,
+      "goal_time_s": 250.356,
+      "collisions": 0
+    },
+    {
+      "seed": 13,
+      "reached": true,
+      "goal_time_s": 254.16,
+      "collisions": 1
+    },
+    {
+      "seed": 14,
+      "reached": true,
+      "goal_time_s": 254.883,
+      "collisions": 0
+    },
+    {
+      "seed": 15,
+      "reached": true,
+      "goal_time_s": 252.69,
+      "collisions": 0
+    },
+    {
+      "seed": 16,
+      "reached": true,
+      "goal_time_s": 250.847,
+      "collisions": 0
+    },
+    {
+      "seed": 17,
+      "reached": true,
+      "goal_time_s": 718.912,
+      "collisions": 1
+    },
+    {
+      "seed": 18,
+      "reached": true,
+      "goal_time_s": 255.295,
+      "collisions": 0
+    },
+    {
+      "seed": 19,
+      "reached": false,
+      "goal_time_s": null,
+      "collisions": 32
+    },
+    {
+      "seed": 20,
+      "reached": true,
+      "goal_time_s": 251.687,
+      "collisions": 0
+    }
+  ]
+}

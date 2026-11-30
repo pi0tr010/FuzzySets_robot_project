@@ -40,6 +40,27 @@ Wszystkie parametry są w `sim/hardware.py`, a to, co o sobie "wie" robot, w `fi
 - Kolizje: robot nie wjeżdża w ścianę, ruch jest blokowany (robot się klinuje).
 - Czas: zegarem jest symulator. Każde wywołanie HAL kosztuje 20 µs, `hal_delay_ms` i pomiar trwają swój czas, obliczenia między wywołaniami nie zajmują czasu.
 
+## ANFIS vs sieć neuronowa (projekt zaliczeniowy)
+
+Sterownik podążania za ścianą jest wyuczonym modelem ANFIS (domyślnie) albo siecią MLP. Oba modele
+uczą się z danych zebranych w symulatorze od ręcznie zaprojektowanego sterownika rozmytego TSK
+(`firmware/src/fuzzy.c`). Porównanie obejmuje też zbiory Mackey-Glass i sinc 2D.
+Pełny opis, wyniki i komentarz: **[docs/dokumentacja.md](docs/dokumentacja.md)**.
+
+```bash
+./ml.sh                                                   # cały eksperyment w Dockerze (~15 min)
+docker compose run --rm -T sim bash scripts/ml.sh         # to samo z PowerShella
+```
+
+Wyniki trafiają do `data/` (zbiory CSV), `results/` (tabele, wykresy) i
+`firmware/include/{anfis,mlp}_params.h` (modele dla C). Sterownik wybiera się przy kompilacji:
+
+```bash
+make -C firmware sim CONTROLLER=anfis   # domyślny
+make -C firmware sim CONTROLLER=mlp
+make -C firmware sim CONTROLLER=tsk     # ekspert
+```
+
 ## Firmware
 
 ```bash

@@ -1,5 +1,6 @@
 /*
- * Right-hand wall follower (Striker-style) + fuzzy side-distance correction.
+ * Right-hand wall follower (Striker-style) + learned (ANFIS / MLP) or
+ * hand-designed (TSK) side-distance correction.
  * One HC-SR04 on a servo: while driving, scan 0..180° in 30° steps (front
  * prioritized). Echo misses are filtered. Forward only — no reverse.
  *
@@ -14,6 +15,7 @@
 #include "robot.h"
 #include "robot_config.h"
 #include "fuzzy.h"
+#include "models.h"
 
 #define DRIVE_PWM 50
 #define TURN_PWM 20
@@ -31,12 +33,22 @@
 #define ANG_FRONT 90
 #define STUCK_TURN_LOOPS 28 /* ~stuck spinning → full escape scan */
 #define STUCK_LEFT_TURNS 4  /* 4 × 90° left and front still blocked */
+#ifndef RIGHT_PRE_CM
 #define RIGHT_PRE_CM 27     /* wall end at sensor → axle to gap centre */
+#endif
 #define WALL_END_MAX_PINGS 40 /* ~2.4 s / 30 cm of looking for the wall end */
 #define DRIVE_MIN_FRONT_CM 10 /* timed straight runs stop closer than this */
 #define ALIGN_MAX_DEG 20.0f   /* larger "misalignment" = bad reading, ignore */
 #define FOLLOW_STUCK_SAMPLES 8 /* unchanged front pings while driving = stuck */
 #define RIGHT_POST_CM 25    /* forward after that turn (sensor past the corner) */
+#define QUICK_FOLLOW_LOOPS 3 /* follow shorter than this before the next turn = no progress */
+#define QUICK_TURNS_STUCK 4  /* that many in a row = body wedged on a corner */
+#define BACK_OFF_MS 400      /* ~5 cm reverse before the escape scan */
+#define NO_RESPONSE_STEER 0.3f /* |steer| this strong must change the right distance... */
+#define NO_RESPONSE_LOOPS 40   /* ...within ~2.5 s, else the body is caught on a corner */
+#define NO_RESPONSE_STRONG 20  /* strong-steer loops needed inside that window */
+#define NO_RESPONSE_YAW 20     /* in-place turn toward the commanded side after backing off */
+#define NO_RESPONSE_MIN_FRONT_CM 40 /* closer front: slow approach, frozen distances are normal */
 
 enum {
     MODE_FOLLOW = 0,
@@ -64,6 +76,11 @@ static int16_t pwm_l, pwm_r;
 static uint8_t turn_loops; /* consecutive loops in a turn mode */
 static uint16_t last_front_raw;
 static uint8_t same_front;  /* front samples that did not change while driving */
+static uint8_t follow_loops; /* follow loops since the last turn */
+static uint8_t quick_turns;  /* consecutive turns with (almost) no following between */
+static uint8_t no_response;  /* loops since the right distance last changed */
+static uint8_t no_response_strong; /* of those, loops with strong steering */
+static uint16_t no_response_r;
 
 static void servo_move(uint8_t deg)
 {
@@ -160,6 +177,14 @@ static void turn_by_deg(int16_t deg)
     hal_delay_ms((uint32_t)(mag / deg_per_s * 1000.0f));
     stop_motors();
     hal_delay_ms(40);
+}
+
+/* Reverse a few cm: a wall corner touching the body also blocks turning on the spot. */
+static void back_off(void)
+{
+    set_motors(-DRIVE_PWM, -DRIVE_PWM);
+    hal_delay_ms(BACK_OFF_MS);
+    stop_motors();
 }
 
 /*
@@ -412,12 +437,94 @@ static uint8_t find_right_wall_end(void)
     return 1;
 }
 
+/*
+ * Wall-following controller chosen at build time (make CONTROLLER=...):
+ *   anfis (default) - ANFIS trained in ml/ on data from the TSK expert
+ *   mlp             - neural network trained on the same data
+ *   tsk             - hand-designed TSK rule base (the expert / teacher)
+ */
+static void wall_follow_controller(uint16_t right_cm, uint16_t front_cm, float angle_deg,
+                                   FuzzyOut *out)
+{
+#if defined(CTRL_tsk)
+    fuzzy_wall_follow(right_cm, front_cm, FOLLOW_CM, angle_deg, out);
+#elif defined(CTRL_mlp)
+    mlp_wall_follow(right_cm, front_cm, angle_deg, out);
+#else
+    anfis_wall_follow(right_cm, front_cm, angle_deg, out);
+#endif
+}
+
+#ifdef LOG_TRAINING_DATA
+/* Sim-only: log (inputs, expert outputs) pairs for ml/collect_robot_data.py. */
+static void log_training_sample(uint16_t right_cm, uint16_t front_cm, float angle_deg)
+{
+    FuzzyOut teacher;
+
+    fuzzy_wall_follow(right_cm, front_cm, FOLLOW_CM, angle_deg, &teacher);
+    hal_log("D %u %u %d %d %d", right_cm, front_cm, (int)(angle_deg * 10.0f),
+            (int)(teacher.steer * 1000.0f), (int)(teacher.speed * 1000.0f));
+}
+#endif
+
+#ifdef EXPLORE_STEER
+#include <stdlib.h>
+/* Sim-only: hold a random steering offset for a while so the logged data also
+ * covers states away from the expert's ideal path. */
+static float explore_offset(void)
+{
+    static uint8_t hold;
+    static float bias;
+
+    if (hold == 0) {
+        bias = (float)(rand() % 201 - 100) / 100.0f * (EXPLORE_STEER);
+        hold = (uint8_t)(3 + rand() % 8);
+    }
+    hold--;
+    return bias;
+}
+#endif
+
 static void apply_fuzzy_drive(void)
 {
     FuzzyOut out;
     int16_t base, diff, left, right;
+    float angle = right_wall_angle();
 
-    fuzzy_wall_follow(filt_r, filt_f, FOLLOW_CM, right_wall_angle(), &out);
+#ifdef LOG_TRAINING_DATA
+    log_training_sample(filt_r, filt_f, angle);
+#endif
+    wall_follow_controller(filt_r, filt_f, angle, &out);
+#ifdef EXPLORE_STEER
+    out.steer += explore_offset();
+#endif
+
+    /* Front open but the body is held by a wall corner: the sonar sees no
+     * change, only the steering has no effect. Back off, turn on the spot. */
+    if (filt_f > NO_RESPONSE_MIN_FRONT_CM
+        && filt_r + 1 >= no_response_r && filt_r <= no_response_r + 1) {
+        no_response++;
+        if (out.steer > NO_RESPONSE_STEER || out.steer < -NO_RESPONSE_STEER)
+            no_response_strong++;
+        if (no_response >= NO_RESPONSE_LOOPS) {
+            uint8_t stuck = no_response_strong >= NO_RESPONSE_STRONG;
+
+            no_response = 0;
+            no_response_strong = 0;
+            if (stuck) {
+                hal_log("no steering response -> back off");
+                back_off();
+                turn_by_deg(out.steer > 0 ? NO_RESPONSE_YAW : -NO_RESPONSE_YAW);
+                set_motors(DRIVE_PWM, DRIVE_PWM);
+                return;
+            }
+        }
+    } else {
+        no_response = 0;
+        no_response_strong = 0;
+        no_response_r = filt_r;
+    }
+
     base = (int16_t)(DRIVE_PWM * (0.3f + 0.7f * out.speed));
     diff = (int16_t)(DRIVE_PWM * 0.35f * out.steer);
     left = (int16_t)(base - diff);
@@ -442,6 +549,11 @@ void robot_setup(void)
     seen_wall = 0;
     turn_loops = 0;
     same_front = 0;
+    follow_loops = 0;
+    quick_turns = 0;
+    no_response = 0;
+    no_response_strong = 0;
+    no_response_r = 0;
     last_front_raw = 0;
     scan_ord_i = 0;
     miss_l = miss_f = miss_r = 0;
@@ -459,7 +571,13 @@ void robot_setup(void)
     ping_front_only();
     ping_right_only();
     set_motors(DRIVE_PWM * 2 / 3, DRIVE_PWM * 2 / 3);
-    hal_log("RH+fuzzy Striker-style ready");
+#if defined(CTRL_tsk)
+    hal_log("RH wall follower ready, controller: TSK (expert)");
+#elif defined(CTRL_mlp)
+    hal_log("RH wall follower ready, controller: MLP");
+#else
+    hal_log("RH wall follower ready, controller: ANFIS");
+#endif
 }
 
 void robot_loop(void)
@@ -525,6 +643,7 @@ void robot_loop(void)
     scan_while_driving();
     if (same_front >= FOLLOW_STUCK_SAMPLES) {
         same_front = 0;
+        back_off();
         escape_full_scan();
         return;
     }
@@ -536,10 +655,27 @@ void robot_loop(void)
     if (wr || wf || wl)
         seen_wall = 1;
 
+    if (follow_loops < 255)
+        follow_loops++;
+
     /* Striker followWall(onLeft=false): front wall OR lost right wall. */
     if (wf || !wr) {
         stop_motors();
         turn_loops = 0;
+        if (follow_loops < QUICK_FOLLOW_LOOPS)
+            quick_turns++;
+        else
+            quick_turns = 0;
+        follow_loops = 0;
+        /* Turning back and forth on the spot: a corner holds the body and the
+         * timed turns cannot rotate it. Back off and pick a free direction. */
+        if (quick_turns >= QUICK_TURNS_STUCK) {
+            quick_turns = 0;
+            hal_log("wedged -> back off");
+            back_off();
+            escape_full_scan();
+            return;
+        }
         if (wf) {
             mode = MODE_TURN_LEFT;
             hal_log("front wall F=%u -> L", filt_f);
