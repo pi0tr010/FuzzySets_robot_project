@@ -11,22 +11,27 @@ SRC := $(wildcard src/*.c)
 HDR := $(wildcard include/*.h)
 SKETCH := $(BUILD)/arduino/robot
 
+# Sterownik: it2 (domyślnie, interval type-2 Sugeno),
+# t1 (te same reguły, type-1) albo crisp (ostre if/else do porównania).
+CONTROLLER ?= it2
+SIM_BIN ?= $(BUILD)/robot_sim
+
 .PHONY: all sim avr-check arduino clean
 
 all: sim
 
-sim: $(BUILD)/robot_sim
+sim: $(SIM_BIN)
 
-$(BUILD)/robot_sim: $(SRC) hal/sim/hal_sim.c $(HDR) | $(BUILD)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -D_POSIX_C_SOURCE=200809L -o $@ $(SRC) hal/sim/hal_sim.c -lm
+$(SIM_BIN): $(SRC) hal/sim/hal_sim.c $(HDR) | $(BUILD)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -DCTRL_$(CONTROLLER) -D_POSIX_C_SOURCE=200809L \
+		-o $@ $(SRC) hal/sim/hal_sim.c -lm
 
-# Compiles robot code (without HAL) for the Uno to catch AVR problems early
-# and shows static RAM use (data + bss of 2048 bytes).
+# Kompilacja pod AVR (bez HAL) – wcześnie widać błędy na Uno i zużycie RAM (2048 B).
 avr-check: $(SRC) $(HDR) | $(BUILD)
 	@mkdir -p $(BUILD)/avr
 	@for f in $(SRC); do \
 		echo "avr-gcc $$f"; \
-		$(AVR_CC) $(AVR_FLAGS) -c $$f -o $(BUILD)/avr/$$(basename $$f .c).o || exit 1; \
+		$(AVR_CC) $(AVR_FLAGS) -DCTRL_$(CONTROLLER) -c $$f -o $(BUILD)/avr/$$(basename $$f .c).o || exit 1; \
 	done
 	$(AVR_SIZE) $(BUILD)/avr/*.o
 

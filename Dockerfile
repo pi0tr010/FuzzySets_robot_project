@@ -7,7 +7,7 @@ RUN apt-get update \
       libsdl2-2.0-0 fonts-dejavu-core fontconfig \
  && rm -rf /var/lib/apt/lists/*
 
-RUN pip install --no-cache-dir pygame==2.6.1
+RUN pip install --no-cache-dir pygame==2.6.1 numpy==2.1.3 matplotlib==3.9.2
 
 ENV SDL_AUDIODRIVER=dummy \
     PYGAME_HIDE_SUPPORT_PROMPT=1 \

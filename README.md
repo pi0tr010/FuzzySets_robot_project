@@ -40,6 +40,18 @@ Wszystkie parametry są w `sim/hardware.py`, a to, co o sobie "wie" robot, w `fi
 - Kolizje: robot nie wjeżdża w ścianę, ruch jest blokowany (robot się klinuje).
 - Czas: zegarem jest symulator. Każde wywołanie HAL kosztuje 20 µs, `hal_delay_ms` i pomiar trwają swój czas, obliczenia między wywołaniami nie zajmują czasu.
 
+## Sterowanie rozmyte IT2 (projekt zaliczeniowy)
+
+Robot jedzie wzdłuż prawej ściany, a odległość od niej i prędkość ustala przedziałowy (interval
+type-2) rozmyty sterownik Sugeno (`firmware/src/fuzzy.c`). Opis, uzasadnienie i wyniki badań:
+**[docs/dokumentacja.md](docs/dokumentacja.md)**.
+
+```bash
+docker compose run --rm -T sim python3 -m analiza.porownanie   # IT2 vs type-1 vs ostry, kilka minut
+docker compose run --rm -T sim python3 -m analiza.wykresy      # wykresy do dokumentacji
+make -C firmware sim CONTROLLER=it2|t1|crisp                   # wybór sterownika (domyślnie it2)
+```
+
 ## Firmware
 
 ```bash
