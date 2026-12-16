@@ -12,7 +12,7 @@ class MotorSpec:
     rated_voltage: float = 6.0
     rated_rpm: float = 200.0
     supply_voltage: float = 6.0      # 4x AA
-    driver_drop_v: float = 0.3       # TB6612FNG MOSFET drop at ~0.25 A
+    driver_drop_v: float = 1.8       # L293D total drop at the current of these motors
     deadband_pwm: int = 0            # PWM below which the motor stalls (0 = ideal)
     pwm_max: int = 255
 

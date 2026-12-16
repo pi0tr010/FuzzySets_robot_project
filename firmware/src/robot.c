@@ -14,7 +14,7 @@
 #include "robot_config.h"
 #include "fuzzy.h"
 
-#define DRIVE_PWM 90       /* PWM do przodu przy speed = 1, ok. 0,23 m/s */
+#define DRIVE_PWM 90       /* PWM do przodu przy speed = 1, ok. 0,17 m/s */
 #define STEER_PWM 25       /* różnica PWM kół przy |steer| = 1, ok. 55°/s */
 #define TURN_PWM 80
 

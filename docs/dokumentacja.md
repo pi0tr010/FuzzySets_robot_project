@@ -69,7 +69,7 @@ między zbiorami.
 | zmienna | zbiory (górne funkcje) | FOU | uzasadnienie |
 |---|---|---|---|
 | $e$ | za blisko: ≤ −8 → 0; ok: −8 / 0 / 8; za daleko: 0 → ≥ 8 | 3 cm | Korytarz ma 40 cm, robot 15,6 cm szerokości, cel 17 cm od czujnika. Przy $e = -8$ do ściany zostaje ok. 2 cm luzu, więc to już na pewno „za blisko”. FOU 3 cm odpowiada niepewności pomiaru (szum, szerokość wiązki, skośne odbicie). |
-| $\Delta e$ | zbliża się: ≤ −3 → 0; równolegle: −3 / 0 / 3; oddala się: 0 → ≥ 3 | 1,5 cm | Robot przejeżdża ok. 7 cm na pętlę. Zmiana o 3 cm to ok. 25° do ściany, czyli zdecydowanie skośna jazda. Różnica dwóch pomiarów ma szum √2 razy większy niż jeden pomiar, dlatego FOU jest względnie szerokie. |
+| $\Delta e$ | zbliża się: ≤ −3 → 0; równolegle: −3 / 0 / 3; oddala się: 0 → ≥ 3 | 1,5 cm | Robot przejeżdża ok. 6 cm na pętlę. Zmiana o 3 cm to ok. 25° do ściany, czyli zdecydowanie skośna jazda. Różnica dwóch pomiarów ma szum √2 razy większy niż jeden pomiar, dlatego FOU jest względnie szerokie. |
 | $F$ | blisko: ≤ 20 → 45; średnio: 20 / 45 / 80; daleko: 45 → ≥ 80 | 6 cm | Przy 20 cm robot staje i skręca w lewo, więc musi już jechać wolno. Od 80 cm można jechać pełną prędkością. |
 
 ## 5. Reguły
@@ -152,6 +152,10 @@ Kolejność 1 → 2 → 4 to reguła prawej ręki: najpierw w prawo, potem prost
 nie liczy, ważne jest, żeby robot nie zablokował się na ścianie.
 
 ## 8. Badania
+
+Liczby w tej sekcji i w `results/wyniki.md` policzono przy spadku sterownika 0,3 V. Po zmianie
+na shield L293D (spadek ok. 1,8 V) robot jedzie wolniej, więc tabelę trzeba wygenerować
+ponownie tym samym skryptem.
 
 Skrypt `analiza/porownanie.py` uruchamia symulator bez okna (szybciej niż w czasie
 rzeczywistym). Każdy z trzech sterowników przejeżdża labirynt `maps/demo.json` na 10 seedach
@@ -257,3 +261,4 @@ make -C firmware sim CONTROLLER=crisp   # ostre reguły
 | `analiza/wykresy.py` | zgodność Python ↔ C, wykresy zbiorów, powierzchni sterowania i szumu |
 | `analiza/porownanie.py` | badania w symulatorze: IT2 vs type-1 vs ostry |
 | `results/` | wyniki i wykresy (generowane przez powyższe skrypty) |
+| `docs/hc-sr04.png` | podłączenie HC-SR04 do shieldu L293D |

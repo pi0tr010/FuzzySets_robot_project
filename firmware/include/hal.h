@@ -4,7 +4,7 @@
  * Robot logic (src/) talks to the hardware ONLY through these functions.
  * Two implementations exist:
  *   hal/sim/hal_sim.c          - talks to the Python simulator over stdin/stdout
- *   hal/arduino/hal_arduino.cpp - real pins on Arduino Uno (TB6612FNG, SG90, HC-SR04)
+ *   hal/arduino/hal_arduino.cpp - real pins on Arduino Uno (L293D shield, SG90, HC-SR04)
  *
  * Target is ATmega328P (2 KB RAM, int is 16 bit): use stdint types, avoid
  * large stack buffers, and remember that printf on AVR does not format %f.
@@ -29,7 +29,7 @@ void hal_delay_ms(uint32_t ms);
 void hal_delay_us(uint32_t us);
 
 /*
- * Motor PWM through TB6612FNG, range -255..255 (sign = direction).
+ * Motor PWM through the L293D shield, range -255..255 (sign = direction).
  * left/right as seen from the robot looking forward.
  * Positive on both wheels drives forward.
  */

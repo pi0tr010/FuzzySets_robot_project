@@ -1,6 +1,6 @@
 /*
- * HAL for the real robot: Arduino Uno + TB6612FNG + SG90 + HC-SR04.
- * Not tested on hardware yet. Pins are in hal_arduino_pins.h.
+ * HAL for the real robot: Arduino Uno + L293D motor shield + SG90 + HC-SR04.
+ * Pins are in hal_arduino_pins.h.
  */
 #include <Arduino.h>
 #include <Servo.h>
@@ -14,32 +14,40 @@
 #define SONAR_TIMEOUT_US 38000UL
 
 static Servo servo;
+static uint8_t latch_state;
 
-static void motor(uint8_t pwm_pin, uint8_t in1, uint8_t in2, int16_t v, bool invert)
+static void latch_write(void)
 {
-    if (invert)
-        v = -v;
-    if (v > 255)
-        v = 255;
-    if (v < -255)
-        v = -255;
-    digitalWrite(in1, v > 0 ? HIGH : LOW);
-    digitalWrite(in2, v < 0 ? HIGH : LOW);
-    analogWrite(pwm_pin, v < 0 ? -v : v);
+    /* Same bit order as the Adafruit Motor Shield v1: bit 7 shifts out first. */
+    digitalWrite(PIN_MOTOR_LATCH, LOW);
+    shiftOut(PIN_MOTOR_DATA, PIN_MOTOR_CLK, MSBFIRST, latch_state);
+    digitalWrite(PIN_MOTOR_LATCH, HIGH);
+}
+
+static void motor_bits(uint8_t bit_a, uint8_t bit_b, int16_t v)
+{
+    latch_state &= (uint8_t)~((1u << bit_a) | (1u << bit_b));
+    if (v > 0)
+        latch_state |= (uint8_t)(1u << bit_a);
+    else if (v < 0)
+        latch_state |= (uint8_t)(1u << bit_b);
 }
 
 void hal_init(void)
 {
     Serial.begin(115200);
-    pinMode(PIN_MOTOR_STBY, OUTPUT);
-    pinMode(PIN_MOTOR_A_IN1, OUTPUT);
-    pinMode(PIN_MOTOR_A_IN2, OUTPUT);
-    pinMode(PIN_MOTOR_A_PWM, OUTPUT);
-    pinMode(PIN_MOTOR_B_IN1, OUTPUT);
-    pinMode(PIN_MOTOR_B_IN2, OUTPUT);
-    pinMode(PIN_MOTOR_B_PWM, OUTPUT);
-    digitalWrite(PIN_MOTOR_STBY, HIGH);
-    hal_motors(0, 0);
+
+    pinMode(PIN_MOTOR_LATCH, OUTPUT);
+    pinMode(PIN_MOTOR_CLK, OUTPUT);
+    pinMode(PIN_MOTOR_DATA, OUTPUT);
+    pinMode(PIN_MOTOR_ENABLE, OUTPUT);
+    pinMode(PIN_M1_PWM, OUTPUT);
+    pinMode(PIN_M2_PWM, OUTPUT);
+    digitalWrite(PIN_MOTOR_ENABLE, LOW);
+    latch_state = 0;
+    latch_write();
+    analogWrite(PIN_M1_PWM, 0);
+    analogWrite(PIN_M2_PWM, 0);
 
     pinMode(PIN_SONAR_TRIG, OUTPUT);
     pinMode(PIN_SONAR_ECHO, INPUT);
@@ -65,8 +73,32 @@ void hal_delay_us(uint32_t us)
 
 void hal_motors(int16_t left, int16_t right)
 {
-    motor(PIN_MOTOR_A_PWM, PIN_MOTOR_A_IN1, PIN_MOTOR_A_IN2, left, MOTOR_LEFT_INVERT);
-    motor(PIN_MOTOR_B_PWM, PIN_MOTOR_B_IN1, PIN_MOTOR_B_IN2, right, MOTOR_RIGHT_INVERT);
+    uint8_t pwm_l;
+    uint8_t pwm_r;
+    int16_t l = left;
+    int16_t r = right;
+
+    if (MOTOR_LEFT_INVERT)
+        l = (int16_t)-l;
+    if (MOTOR_RIGHT_INVERT)
+        r = (int16_t)-r;
+    if (l > 255)
+        l = 255;
+    if (l < -255)
+        l = -255;
+    if (r > 255)
+        r = 255;
+    if (r < -255)
+        r = -255;
+
+    motor_bits(M1_BIT_A, M1_BIT_B, l);
+    motor_bits(M2_BIT_A, M2_BIT_B, r);
+    latch_write();
+
+    pwm_l = (uint8_t)(l < 0 ? -l : l);
+    pwm_r = (uint8_t)(r < 0 ? -r : r);
+    analogWrite(PIN_M1_PWM, pwm_l);
+    analogWrite(PIN_M2_PWM, pwm_r);
 }
 
 void hal_servo_write(uint8_t angle_deg)

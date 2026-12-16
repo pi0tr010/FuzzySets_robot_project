@@ -34,7 +34,7 @@ Po zmianie kodu w `firmware/src/` wystarczy nacisnąć `B` w oknie symulatora.
 
 Wszystkie parametry są w `sim/hardware.py`, a to, co o sobie "wie" robot, w `firmware/include/robot_config.h`.
 
-- Silniki DC 1:48, 200 rpm przy 6 V, TB6612FNG (spadek 0,3 V), koła 65 mm, rozstaw 13 cm: przy PWM 255 jest ok. 0,65 m/s.
+- Silniki DC 1:48, 200 rpm przy 6 V, shield L293D (spadek ok. 1,8 V), koła 65 mm, rozstaw 13 cm: przy PWM 255 jest ok. 0,48 m/s. Lewy silnik na M1, prawy na M2.
 - Serwo SG90: 600°/s (0,1 s/60°), 0° = prawo, 90° = przód, 180° = lewo.
 - HC-SR04: 2-200 cm, stożek 15°, szum, brak echa przy kącie padania > 40°, pomiar trwa tyle, co prawdziwe echo (timeout 38 ms), ostrzeżenie przy pomiarach częstszych niż co 60 ms.
 - Kolizje: robot nie wjeżdża w ścianę, ruch jest blokowany (robot się klinuje).
@@ -59,4 +59,4 @@ docker compose run --rm sim make -C firmware avr-check  # kompilacja pod ATmega3
 docker compose run --rm sim make -C firmware arduino    # szkic w firmware/build/arduino/robot/
 ```
 
-Piny Arduino są w `firmware/hal/arduino/hal_arduino_pins.h` (HAL Arduino nie był jeszcze testowany na sprzęcie).
+Piny Arduino są w `firmware/hal/arduino/hal_arduino_pins.h`. Shield zajmuje D3, D4, D5, D6, D7, D8, D9, D10, D11 i D12. Serwo SG90 idzie w SER1 (sygnał D10). HC-SR04: TRIG na A0, ECHO na A1, VCC na 5 V, GND na GND. Schemat: [docs/hc-sr04.png](docs/hc-sr04.png).

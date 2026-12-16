@@ -10,8 +10,8 @@
 #define ROBOT_WHEEL_DIAMETER_MM 65
 #define ROBOT_TRACK_MM 130            /* distance between wheel centers */
 
-/* DC 1:48 motor: 200 rpm @ 6 V, about 5.7 V after the TB6612FNG drop. */
-#define ROBOT_MOTOR_RPM_FULL_PWM 190
+/* DC 1:48 motor: 200 rpm @ 6 V, about 4.2 V after the L293D drop. */
+#define ROBOT_MOTOR_RPM_FULL_PWM 140
 
 /* SG90: 0.1 s / 60 deg @ 4.8 V. */
 #define SERVO_DEG_PER_S 600
