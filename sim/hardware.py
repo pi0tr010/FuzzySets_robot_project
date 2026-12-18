@@ -22,9 +22,9 @@ class ChassisSpec:
     wheel_diameter: float = 0.065
     wheel_width: float = 0.026
     track: float = 0.13              # wheel center to wheel center
-    length: float = 0.15
-    width: float = 0.12
-    axle_from_front: float = 0.10    # rear-axle chassis with a front caster
+    length: float = 0.22             # housing, 220 mm
+    width: float = 0.18              # housing, 180 mm
+    axle_from_front: float = 0.15    # 150 mm of body in front of the rear axle
 
 
 @dataclass(frozen=True)

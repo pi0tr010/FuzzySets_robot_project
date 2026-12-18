@@ -51,8 +51,16 @@ uint32_t hal_sonar_echo_us(void);
 
 #define HAL_SONAR_US_PER_CM 58u
 
-/* Debug text (Serial on Arduino, log panel in the simulator). */
+/* Debug text (Serial on Arduino, log panel in the simulator). On AVR the
+   format string stays in flash: string literals would otherwise be copied
+   into the 2 KB of RAM. */
+#ifdef __AVR__
+#include <avr/pgmspace.h>
+void hal_log_P(const char *fmt_P, ...);
+#define hal_log(fmt, ...) hal_log_P(PSTR(fmt), ##__VA_ARGS__)
+#else
 void hal_log(const char *fmt, ...);
+#endif
 
 #ifdef __cplusplus
 }

@@ -116,13 +116,13 @@ uint32_t hal_sonar_echo_us(void)
     return pulseIn(PIN_SONAR_ECHO, HIGH, SONAR_TIMEOUT_US);
 }
 
-void hal_log(const char *fmt, ...)
+void hal_log_P(const char *fmt_P, ...)
 {
     char buf[64];
     va_list ap;
 
-    va_start(ap, fmt);
-    vsnprintf(buf, sizeof buf, fmt, ap);
+    va_start(ap, fmt_P);
+    vsnprintf_P(buf, sizeof buf, fmt_P, ap);
     va_end(ap);
     Serial.println(buf);
 }
