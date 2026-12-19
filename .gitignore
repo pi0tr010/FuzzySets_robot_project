@@ -1,5 +1,9 @@
-firmware/build/
-__pycache__/
-*.pyc
-*.tmp
-.venv/
+# Arduino IDE / arduino-cli
+robot/build/
+*.hex
+*.elf
+*.eep
+
+# Windows
+Thumbs.db
+Desktop.ini
