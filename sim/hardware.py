@@ -21,10 +21,11 @@ class MotorSpec:
 class ChassisSpec:
     wheel_diameter: float = 0.065
     wheel_width: float = 0.026
-    track: float = 0.13              # wheel center to wheel center
+    track: float = 0.154             # wheel center to wheel center, 180 mm over the tyres
     length: float = 0.22             # housing, 220 mm
     width: float = 0.18              # housing, 180 mm
-    axle_from_front: float = 0.15    # 150 mm of body in front of the rear axle
+    axle_from_front: float = 0.20    # 200 mm of body in front of the rear axle
+    turn_slip: float = 2.15          # wheel-speed yaw rate / real yaw rate on the floor (TURN_SLIP)
 
 
 @dataclass(frozen=True)

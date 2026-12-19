@@ -75,7 +75,7 @@ class Robot:
         if vl == 0 and vr == 0:
             return
         v = (vl + vr) / 2
-        w = (vr - vl) / self.hw.chassis.track
+        w = (vr - vl) / self.hw.chassis.track / self.hw.chassis.turn_slip
         th = self.heading
         if abs(w) < 1e-9:
             nx = self.x + v * math.cos(th) * dt
